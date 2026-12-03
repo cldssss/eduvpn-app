@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Edu VPN</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#0b0e14; --card:#151b26; --card2:#1b2330; --line:#232c3b;
+    --text:#eef2f8; --muted:#8b98ab; --accent:#2ea6ff; --accent2:#7c5cff;
+    --green:#22c55e; --gold:#f5b942; --red:#ef4444;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+       padding-bottom:76px; overscroll-behavior:none}
+  .wrap{max-width:560px; margin:0 auto; padding:16px 16px 8px}
+  .topbar{display:flex; align-items:center; gap:10px; padding:14px 0 4px}
+  .logo{width:42px; height:42px; border-radius:13px; background:linear-gradient(135deg,var(--accent),var(--accent2));
+        display:flex; align-items:center; justify-content:center; font-size:22px}
+  .topbar h1{font-size:19px; font-weight:700}
+  .topbar p{font-size:12px; color:var(--muted)}
+  .hero{margin:14px 0; border-radius:18px; padding:18px 16px;
+        background:linear-gradient(135deg,#152547,#251b47 60%,#3a1b4d); border:1px solid #2b3a5c}
+  .hero b{font-size:17px}
+  .hero p{font-size:13px; color:#aebbd3; margin-top:6px; line-height:1.45}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:15px 16px; margin-bottom:12px}
+  .plan{position:relative; display:flex; align-items:center; gap:12px}
+  .plan .ic{width:46px; height:46px; border-radius:13px; background:var(--card2); display:flex;
+            align-items:center; justify-content:center; font-size:22px; flex-shrink:0}
+  .plan .info{flex:1; min-width:0}
+  .plan .info b{font-size:15.5px}
+  .plan .info small{display:block; color:var(--muted); font-size:12px; margin-top:3px}
+  .plan .price{text-align:right; flex-shrink:0}
+  .plan .price b{font-size:15.5px; color:#fff}
+  .plan .price small{display:block; color:var(--accent); font-size:12px; margin-top:3px}
+  .buy{margin-top:11px; width:100%; padding:11px; border:none; border-radius:12px; font-size:14.5px; font-weight:600;
+       color:#fff; background:linear-gradient(135deg,var(--accent),var(--accent2)); cursor:pointer}
+  .buy:active{transform:scale(.985)}
+  .badge{position:absolute; top:-7px; right:12px; background:var(--gold); color:#1b1400; font-size:10.5px;
+         font-weight:700; padding:3px 8px; border-radius:8px}
+  .sect{font-size:12.5px; letter-spacing:.4px; text-transform:uppercase; color:var(--muted); margin:18px 2px 9px}
+  .row{display:flex; align-items:center; gap:12px; padding:13px 2px; border-bottom:1px solid var(--line); font-size:14.5px}
+  .row:last-child{border-bottom:none}
+  .row .ic{width:38px; height:38px; border-radius:11px; background:var(--card2); display:flex; align-items:center;
+           justify-content:center; font-size:18px; flex-shrink:0}
+  .row .lbl{flex:1}
+  .row small{display:block; color:var(--muted); font-size:12px; margin-top:2px}
+  .row .chev{color:var(--muted)}
+  .ava{width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2));
+       display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:700; color:#fff; overflow:hidden}
+  .ava img{width:100%; height:100%; object-fit:cover}
+  .idbox{display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--card2);
+         border-radius:11px; padding:11px 13px; font-size:14px}
+  .idbox code{font-family:ui-monospace,Menlo,Consolas,monospace; color:#cfe3ff; user-select:all}
+  .chip{border:none; background:#2a3id}
+  .copy{border:none; background:#2a3546; color:#cfe3ff; font-size:12.5px; padding:7px 12px; border-radius:9px; cursor:pointer}
+  .subcard{border-radius:16px; padding:16px; background:linear-gradient(135deg,#0e2a1c,#0c1f2c); border:1px solid #1e4632}
+  .subcard.off{background:linear-gradient(135deg,#2a1e0e,#2c160c); border-color:#46311e}
+  .subcard b{font-size:15.5px}
+  .subcard .bar{height:7px; border-radius:6px; background:#1d2a22; margin:11px 0 7px; overflow:hidden}
+  .subcard .bar i{display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,var(--green),#7ee2a8)}
+  .subcard small{color:var(--muted); font-size:12.5px}
+  .sheet-bg{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; z-index:9}
+  .sheet{position:fixed; left:0; right:0; bottom:0; z-index:10; background:var(--card); border-radius:20px 20px 0 0;
+         padding:18px 16px calc(20px + env(safe-area-inset-bottom)); transform:translateY(105%); transition:transform .22s ease}
+  .sheet.show{transform:translateY(0)}
+  .sheet .grip{width:40px; height:4px; border-radius:3px; background:#2c3850; margin:0 auto 14px}
+  .sheet h3{text-align:center; font-size:16px; margin-bottom:4px}
+  .sheet p.s{text-align:center; color:var(--muted); font-size:13px; margin-bottom:14px}
+  .meth{display:flex; align-items:center; gap:12px; width:100%; background:var(--card2); border:1px solid var(--line);
+        border-radius:13px; padding:13px 14px; margin-bottom:9px; color:var(--text); font-size:14.5px; cursor:pointer}
+  .meth:active{background:#22304a}
+  .meth small{display:block; color:var(--muted); font-size:12px; margin-top:2px}
+  .toast{position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(20px); background:#1d2a3f;
+         border:1px solid #2f4364; color:#dfe9f7; padding:11px 16px; border-radius:12px; font-size:13.5px;
+         opacity:0; transition:.25s; z-index:20; pointer-events:none; max-width:88%; text-align:center}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  nav{position:fixed; left:0; right:0; bottom:0; z-index:8; background:rgba(13,17,26,.92); backdrop-filter:blur(14px);
+      border-top:1px solid var(--line); display:flex; padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+  nav button{flex:1; background:none; border:none; color:var(--muted); font-size:11px; display:flex; flex-direction:column;
+             align-items:center; gap:3px; padding:6px 0; cursor:pointer; font-family:inherit}
+  nav button span{font-size:20px}
+  nav button.on{color:var(--accent)}
+  .center{text-align:center}
+  .muted{color:var(--muted)}
+  .btn2{display:block; width:100%; text-align:center; text-decoration:none; margin-bottom:9px; padding:12px;
+        border-radius:12px; font-size:14.5px; font-weight:600; color:#fff; background:var(--card2);
+        border:1px solid var(--line); cursor:pointer}
+  .btn2.accent{background:linear-gradient(135deg,var(--accent),var(--accent2)); border:none}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="logo">🛡️</div>
+      <div><h1>Edu VPN</h1><p id="tagline">Быстрый и стабильный VPN</p></div>
+    </div>
+    <main id="view"></main>
+  </div>
+
+  <div class="sheet-bg" id="sheetbg"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="toast" id="toast"></div>
+
+  <nav>
+    <button data-v="store" class="on"><span>🛍</span><i id="tab1">Магазин</i></button>
+    <button data-v="profile"><span>👤</span><i id="tab2">Профиль</i></button>
+    <button data-v="support"><span>💬</span><i id="tab3">Поддержка</i></button>
+  </nav>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+try{ tg.ready(); tg.expand(); tg.setHeaderColor('#0b0e14'); tg.setBackgroundColor('#0b0e14'); }catch(e){}
+
+const P = new URLSearchParams(location.search);
+const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+const botName = (P.get('bot') || '').replace(/[^A-Za-z0-9_]/g, '');
+let lang = 'ru';
+const lc = ((user && user.language_code) || P.get('lg') || 'ru').split('-')[0].toLowerCase();
+if (['ru','en','it','es','de'].includes(lc)) lang = lc;
+
+// подписка передаётся ботом в адресе кнопки 🚀
+let sub = null;
+const uplan = P.get('plan'), until = parseInt(P.get('until') || '0', 10);
+if (uplan && until && (!P.get('uid') || (user && String(user.id) === P.get('uid')))) {
+  sub = { plan: uplan, until: until };
+}
+
+const PLANS = [
+  { k:'1m',  d:30,  price:199,  stars:130 },
+  { k:'3m',  d:90,  price:499,  stars:325, best:true },
+  { k:'6m',  d:180, price:899,  stars:590 },
+  { k:'12m', d:365, price:1499, stars:980 },
+];
+const PT = {
+  '1m':  {ru:'1 месяц', en:'1 month', it:'1 mese', es:'1 mes', de:'1 Monat'},
+  '3m':  {ru:'3 месяца', en:'3 months', it:'3 mesi', es:'3 meses', de:'3 Monate'},
+  '6m':  {ru:'6 месяцев', en:'6 months', it:'6 mesi', es:'6 meses', de:'6 Monate'},
+  '12m': {ru:'12 месяцев', en:'12 months', it:'12 mesi', es:'12 meses', de:'12 Monate'},
+};
+const PL = {
+  ru:{tag:'Быстрый и стабильный VPN', hero_t:'Твой безопасный интернет', hero_p:'Выбери тариф — оплата в два касания, прямо здесь.',
+      tab1:'Магазин', tab2:'Профиль', tab3:'Поддержка',
+      buy:'Купить', best:'Хит', method_t:'Способ оплаты', method_s:'Заказ оформится в чате бота',
+      m_stars:'Telegram Stars', m_stars_s:'Оплата звёздами Telegram', m_crypto:'CryptoBot', m_crypto_s:'Оплата криптовалютой',
+      m_manual:'Вручную', m_manual_s:'Перевод администратору',
+      sent:'Заказ отправлен в чат 👇', days:'дней', active:'Подписка активна', until:'до',
+      none_sub:'Подписка не активна', none_hint:'Оформи подписку во вкладке «Магазин».',
+      unknown:'Статус подписки не загружен', unknown_hint:'Открой приложение кнопкой 🚀 из чата бота, чтобы увидеть статус подписки.',
+      open_bot:'Открыть бота', id_copy:'Копировать ID', copied:'Скопировано ✓',
+      sup_t:'Поддержка и сообщество', channel:'Новостной канал', channel_s:'Новости и обновления сервиса',
+      chat:'Чат сообщества', chat_s:'Вопросы и общение с другими пользователями',
+      bot_chat:'Чат с ботом', bot_chat_s:'Оплата, кабинет и статус подписки',
+      no_tg:'Открой приложение через Telegram, чтобы оформить заказ.', your:'Профиль'},
+  en:{tag:'Fast and stable VPN', hero_t:'Your safe internet', hero_p:'Pick a plan — checkout in two taps, right here.',
+      tab1:'Store', tab2:'Profile', tab3:'Support',
+      buy:'Buy', best:'Top', method_t:'Payment method', method_s:'The order will appear in the bot chat',
+      m_stars:'Telegram Stars', m_stars_s:'Pay with Telegram stars', m_crypto:'CryptoBot', m_crypto_s:'Pay with crypto',
+      m_manual:'Manual', m_manual_s:'Transfer to admin',
+      sent:'Order sent to the chat 👇', days:'days', active:'Subscription active', until:'until',
+      none_sub:'No active subscription', none_hint:'Get a plan in the Store tab.',
+      unknown:'Subscription status not loaded', unknown_hint:'Open the app with the 🚀 button in the bot chat to see your status.',
+      open_bot:'Open bot', id_copy:'Copy ID', copied:'Copied ✓',
+      sup_t:'Support and community', channel:'News channel', channel_s:'Service news and updates',
+      chat:'Community chat', chat_s:'Questions and talks with other users',
+      bot_chat:'Bot chat', bot_chat_s:'Payments, account and subscription status',
+      no_tg:'Open this app through Telegram to place an order.', your:'Profile'},
+  it:{tag:'VPN veloce e stabile', hero_t:'Il tuo internet sicuro', hero_p:'Scegli un piano — pagamento in due tocchi.',
+      tab1:'Negozio', tab2:'Profilo', tab3:'Supporto',
+      buy:'Acquista', best:'Top', method_t:'Metodo di pagamento', method_s:'L\'ordine apparirà nella chat del bot',
+      m_stars:'Telegram Stars', m_stars_s:'Paga con le stelle Telegram', m_crypto:'CryptoBot', m_crypto_s:'Paga in criptovaluta',
+      m_manual:'Manuale', m_manual_s:'Bonifico all\'amministratore',
+      sent:'Ordine inviato alla chat 👇', days:'giorni', active:'Abbonamento attivo', until:'fino al',
+      none_sub:'Nessun abbonamento attivo', none_hint:'Acquista un piano nella scheda «Negozio».',
+      unknown:'Stato abbonamento non caricato', unknown_hint:'Apri l\'app con il pulsante 🚀 dalla chat del bot.',
+      open_bot:'Apri il bot', id_copy:'Copia ID', copied:'Copiato ✓',
+      sup_t:'Supporto e community', channel:'Canale notizie', channel_s:'Notizie e aggiornamenti',
+      chat:'Chat community', chat_s:'Domande e confronto con altri utenti',
+      bot_chat:'Chat col bot', bot_chat_s:'Pagamenti, account e stato abbonamento',
+      no_tg:'Apri l\'app tramite Telegram per ordinare.', your:'Profilo'},
+  es:{tag:'VPN rápido y estable', hero_t:'Tu internet seguro', hero_p:'Elige un plan — pago en dos toques, aquí mismo.',
+      tab1:'Tienda', tab2:'Perfil', tab3:'Soporte',
+      buy:'Comprar', best:'Top', method_t:'Método de pago', method_s:'El pedido aparecerá en el chat del bot',
+      m_stars:'Telegram Stars', m_stars_s:'Paga con estrellas de Telegram', m_crypto:'CryptoBot', m_crypto_s:'Paga con criptomonedas',
+      m_manual:'Manual', m_manual_s:'Transferencia al administrador',
+      sent:'Pedido enviado al chat 👇', days:'días', active:'Suscripción activa', until:'hasta',
+      none_sub:'Suscripción no activa', none_hint:'Contrata un plan en la pestaña «Tienda».',
+      unknown:'Estado de suscripción no cargado', unknown_hint:'Abre la app con el botón 🚀 desde el chat del bot.',
+      open_bot:'Abrir el bot', id_copy:'Copiar ID', copied:'Copiado ✓',
+      sup_t:'Soporte y comunidad', channel:'Canal de noticias', channel_s:'Noticias y actualizaciones',
+      chat:'Chat de comunidad', chat_s:'Preguntas y conversación con otros usuarios',
+      bot_chat:'Chat con el bot', bot_chat_s:'Pagos, cuenta y estado de suscripción',
+      no_tg:'Abre la app desde Telegram para pedir un plan.', your:'Perfil'},
+  de:{tag:'Schnelles und stabiles VPN', hero_t:'Dein sicheres Internet', hero_p:'Wähle einen Tarif — Bezahlen mit zwei Tipps.',
+      tab1:'Shop', tab2:'Profil', tab3:'Support',
+      buy:'Kaufen', best:'Top', method_t:'Zahlungsmethode', method_s:'Die Bestellung erscheint im Bot-Chat',
+      m_stars:'Telegram Stars', m_stars_s:'Mit Telegram-Sternen zahlen', m_crypto:'CryptoBot', m_crypto_s:'Mit Krypto zahlen',
+      m_manual:'Manuell', m_manual_s:'Überweisung an den Admin',
+      sent:'Bestellung an den Chat gesendet 👇', days:'Tage', active:'Abonnement aktiv', until:'bis',
+      none_sub:'Kein aktives Abonnement', none_hint:'Wähle einen Tarif im Shop-Tab.',
+      unknown:'Abonnement-Status nicht geladen', unknown_hint:'Öffne die App über die 🚀-Taste im Bot-Chat.',
+      open_bot:'Bot öffnen', id_copy:'ID kopieren', copied:'Kopiert ✓',
+      sup_t:'Support und Community', channel:'News-Kanal', channel_s:'Neuigkeiten und Updates',
+      chat:'Community-Chat', chat_s:'Fragen und Austausch mit anderen Nutzern',
+      bot_chat:'Bot-Chat', bot_chat_s:'Zahlungen, Konto und Abonnement-Status',
+      no_tg:'Öffne die App über Telegram, um zu bestellen.', your:'Profil'},
+};
+const T = PL[lang];
+
+document.getElementById('tagline').textContent = T.tag;
+document.getElementById('tab1').textContent = T.tab1;
+document.getElementById('tab2').textContent = T.tab2;
+document.getElementById('tab3').textContent = T.tab3;
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1400);
+}
+
+/* ---------- Магазин ---------- */
+function renderStore(){
+  let hero = document.querySelector('.hero');
+  if (!hero) {
+    hero = document.createElement('div');
+    hero.className = 'hero';
+    hero.innerHTML = `<b>${T.hero_t}</b><p>${T.hero_p}</p>`;
+    const v = document.getElementById('view');
+    v.innerHTML = ''; v.appendChild(hero);
+  }
+  PLANS.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    const row = document.createElement('div');
+    row.className = 'plan';
+    row.innerHTML = `
+      ${p.best ? `<div class="badge">${T.best}</div>` : ''}
+      <div class="ic">⚡</div>
+      <div class="info"><b>${esc(PT[p.k][lang])}</b><small>${p.d} ${T.days}</small></div>
+      <div class="price"><b>${p.price} ₽</b><small>${p.stars} ⭐</small></div>`;
+    div.appendChild(row);
+    const btn = document.createElement('button');
+    btn.className = 'buy'; btn.textContent = T.buy;
+    btn.onclick = () => openSheet(p.k);
+    div.appendChild(btn);
+    document.getElementById('view').appendChild(div);
+  });
+}
+
+function openSheet(planKey){
+  if (!tg) { toast(T.no_tg); return; }
+  const sheet = document.getElementById('sheet');
+  sheet.innerHTML = `
+    <div class="grip"></div>
+    <h3>${esc(PT[planKey][lang])}</h3>
+    <p class="s">${T.method_s}</p>
+    <button class="meth" data-m="stars"><div class="ic">⭐</div><div class="lbl">${T.m_stars}<small>${T.m_stars_s}</small></div></button>
+    <button class="meth" data-m="cryptobot"><div class="ic">🪙</div><div class="lbl">${T.m_crypto}<small>${T.m_crypto_s}</small></div></button>
+    <button class="meth" data-m="manual"><div class="ic">🧾</div><div class="lbl">${T.m_manual}<small>${T.m_manual_s}</small></div></button>`;
+  sheet.querySelectorAll('.meth').forEach(b => b.onclick = () => confirmBuy(planKey, b.dataset.m));
+  document.getElementById('sheetbg').style.display = 'block';
+  sheet.classList.add('show');
+}
+function closeSheet(){
+  document.getElementById('sheet').classList.remove('show');
+  document.getElementById('sheetbg').style.display = 'none';
+}
+document.getElementById('sheetbg').onclick = closeSheet;
+
+function confirmBuy(planKey, method){
+  closeSheet();
+  try{ tg.HapticFeedback && tg.HapticFeedback.impactOccurred('medium'); }catch(e){}
+  toast(T.sent);
+  setTimeout(() => {
+    tg.sendData(JSON.stringify({ action: 'buy', plan: planKey, method: method }));
+  }, 650);
+}
+
+/* ---------- Профиль ---------- */
+function renderProfile(){
+  const v = document.getElementById('view');
+  v.innerHTML = '';
+  const name = user ? (user.first_name || 'User') : 'Guest';
+  const initials = name.trim().slice(0,1).toUpperCase();
+  const uname = user && user.username ? '@' + user.username : '';
+  const photo = user && user.photo_url;
+
+  let subHtml = '';
+  if (sub) {
+    const planMeta = PLANS.find(p => p.k === sub.plan) || {d:30};
+    const left = Math.max(0, Math.ceil((sub.until * 1000 - Date.now()) / 86400000));
+    const pct = Math.min(100, Math.round(left / planMeta.d * 100));
+    const dt = new Date(sub.until * 1000).toLocaleDateString(lang === 'ru' ? 'ru-RU' : lang);
+    subHtml = `<div class="subcard">
+        <b>✅ ${T.active} — ${esc(PT[sub.plan] ? PT[sub.plan][lang] : sub.plan)}</b>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <small>${T.until} ${dt} · ${left} ${T.days}</small>
+      </div>`;
+  } else if (P.get('uid')) {
+    subHtml = `<div class="subcard off">
+        <b>○ ${T.none_sub}</b>
+        <small style="display:block;margin-top:8px">${T.none_hint}</small>
+      </div>`;
+  } else {
+    subHtml = `<div class="subcard off">
+        <b>○ ${T.unknown}</b>
+        <small style="display:block;margin-top:8px">${T.unknown_hint}</small>
+        ${botName ? `<a class="btn2 accent" style="margin-top:12px" href="#" onclick="openBot();return false">${T.open_bot}</a>` : ''}
+      </div>`;
+  }
+
+  v.innerHTML = `
+    <div class="center" style="margin:18px 0 14px">
+      <div class="ava" style="margin:0 auto">${photo ? `<img src="${esc(photo)}">` : esc(initials)}</div>
+      <div style="font-size:17px;font-weight:700;margin-top:10px">${esc(name)}</div>
+      ${uname ? `<div class="muted" style="font-size:13px;margin-top:3px">${esc(uname)}</div>` : ''}
+    </div>
+    ${subHtml}
+    <div class="sect">${T.your}</div>
+    <div class="card">
+      <div class="idbox"><code>${user ? user.id : '—'}</code>
+        <button class="copy" onclick="copyId()">${T.id_copy}</button></div>
+    </div>`;
+}
+function copyId(){
+  const id = user ? String(user.id) : '';
+  const done = () => toast(T.copied);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(id).then(done, done);
+  else done();
+}
+function openBot(){
+  if (tg && tg.openTelegramLink) tg.openTelegramLink('https://t.me/' + botName);
+}
+
+/* ---------- Поддержка ---------- */
+function renderSupport(){
+  document.getElementById('view').innerHTML = `
+    <div class="sect">${T.sup_t}</div>
+    <div class="card">
+      <a class="btn2" style="display:flex;align-items:center;gap:10px" href="https://t.me/eduvpn_news" target="_blank">
+        <span>📢</span><span>${T.channel}</span></a>
+      <a class="btn2" style="display:flex;align-items:center;gap:10px" href="https://t.me/eduvpn_community" target="_blank">
+        <span>💬</span><span>${T.chat}</span></a>
+      <a class="btn2 accent" style="display:flex;align-items:center;gap:10px" href="#" onclick="openBot();return false">
+        <span>🤖</span><span>${T.bot_chat}</span></a>
+      <small class="muted" style="display:block;text-align:center;margin-top:4px">${T.bot_chat_s}</small>
+    </div>`;
+}
+
+/* ---------- Навигация ---------- */
+const views = { store: renderStore, profile: renderProfile, support: renderSupport };
+let current = 'store';
+function show(view){
+  current = view;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  document.querySelector('.hero') && document.querySelector('.hero').remove();
+  views[view]();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+
+renderStore();
+</script>
+</body>
+</html>
