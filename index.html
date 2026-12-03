@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Edu VPN</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #0f0f13; --card: #1b1b24; --card2: #23232f; --line: #2d2d3a;
+    --accent: #2ea6ff; --accent2: #00b36b; --text: #f2f2f7; --muted: #8e8e9c;
+    --danger: #ff5c5c; --radius: 16px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, "SF Pro Text", Roboto, "Segoe UI", sans-serif;
+    padding: 16px 14px 40px; max-width: 520px; margin: 0 auto;
+  }
+  .header { display: flex; align-items: center; gap: 12px; padding: 8px 4px 18px; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
+    background: linear-gradient(135deg, #2ea6ff, #7a5cff);
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+  }
+  .header h1 { font-size: 20px; font-weight: 700; letter-spacing: .2px; }
+  .header p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab {
+    flex: 1; text-align: center; padding: 10px 0; border-radius: 12px;
+    background: var(--card); color: var(--muted); font-size: 14px; font-weight: 600;
+    border: 1px solid var(--line); cursor: pointer; transition: .15s;
+  }
+  .tab.active { background: var(--card2); color: var(--text); border-color: var(--accent); }
+  .section { display: none; }
+  .section.active { display: block; }
+  .plan {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px; margin-bottom: 12px;
+  }
+  .plan.hot { border-color: var(--accent); position: relative; }
+  .plan .badge {
+    position: absolute; top: -9px; right: 14px; background: var(--accent); color: #fff;
+    font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+  }
+  .plan-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .plan-title { font-size: 17px; font-weight: 700; }
+  .plan-price { text-align: right; }
+  .plan-price b { font-size: 19px; }
+  .plan-price span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .buy-row { display: flex; gap: 8px; }
+  .btn {
+    flex: 1; padding: 12px 0; border-radius: 12px; border: none; cursor: pointer;
+    font-size: 14.5px; font-weight: 700; color: #fff; transition: .15s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn.stars { background: linear-gradient(135deg, #7a5cff, #5c3cff); }
+  .btn.crypto { background: linear-gradient(135deg, #00b36b, #00945a); }
+  .btn:disabled { opacity: .45; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px; margin-bottom: 12px;
+  }
+  .card h3 { font-size: 15px; margin-bottom: 10px; color: var(--muted); font-weight: 600; }
+  .kv { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  .kv:last-child { border-bottom: none; }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-weight: 600; }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 700; }
+  .pill.on { background: rgba(0,179,107,.16); color: var(--accent2); }
+  .pill.off { background: rgba(255,92,92,.14); color: var(--danger); }
+  .hint { text-align: center; color: var(--muted); font-size: 13px; margin-top: 20px; line-height: 1.5; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    background: var(--card2); border: 1px solid var(--line); color: var(--text);
+    padding: 10px 18px; border-radius: 12px; font-size: 13.5px; opacity: 0;
+    transition: .25s; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">⚡</div>
+    <div>
+      <h1>Edu VPN</h1>
+      <p>Быстрый и стабильный VPN</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="plans">Тарифы</div>
+    <div class="tab" data-tab="account">Кабинет</div>
+  </div>
+
+  <div class="section active" id="sec-plans">
+    <div class="plan hot">
+      <div class="badge">Популярный</div>
+      <div class="plan-top">
+        <div class="plan-title">1 месяц</div>
+        <div class="plan-price"><b>199 ₽</b><span>или 130 ⭐</span></div>
+      </div>
+      <div class="buy-row">
+        <button class="btn stars" onclick="buy('1m','stars')">⭐ Оплатить</button>
+        <button class="btn crypto" onclick="buy('1m','cryptobot')">🪙 Оплатить</button>
+      </div>
+    </div>
+    <div class="plan">
+      <div class="plan-top">
+        <div class="plan-title">3 месяца</div>
+        <div class="plan-price"><b>499 ₽</b><span>или 325 ⭐</span></div>
+      </div>
+      <div class="buy-row">
+        <button class="btn stars" onclick="buy('3m','stars')">⭐ Оплатить</button>
+        <button class="btn crypto" onclick="buy('3m','cryptobot')">🪙 Оплатить</button>
+      </div>
+    </div>
+    <div class="plan">
+      <div class="plan-top">
+        <div class="plan-title">6 месяцев</div>
+        <div class="plan-price"><b>899 ₽</b><span>или 590 ⭐</span></div>
+      </div>
+      <div class="buy-row">
+        <button class="btn stars" onclick="buy('6m','stars')">⭐ Оплатить</button>
+        <button class="btn crypto" onclick="buy('6m','cryptobot')">🪙 Оплатить</button>
+      </div>
+    </div>
+    <div class="plan">
+      <div class="plan-top">
+        <div class="plan-title">12 месяцев</div>
+        <div class="plan-price"><b>1499 ₽</b><span>или 980 ⭐</span></div>
+      </div>
+      <div class="buy-row">
+        <button class="btn stars" onclick="buy('12m','stars')">⭐ Оплатить</button>
+        <button class="btn crypto" onclick="buy('12m','cryptobot')">🪙 Оплатить</button>
+      </div>
+    </div>
+    <p class="hint">Оплата через Telegram Stars или CryptoBot.<br>Подписка активируется автоматически после оплаты.</p>
+  </div>
+
+  <div class="section" id="sec-account">
+    <div class="card">
+      <h3>Мой профиль</h3>
+      <div class="kv"><span class="k">ID</span><span class="v" id="acc-id">—</span></div>
+      <div class="kv"><span class="k">Имя</span><span class="v" id="acc-name">—</span></div>
+    </div>
+    <div class="card">
+      <h3>Подписка</h3>
+      <div class="kv"><span class="k">Статус</span><span class="v"><span class="pill off" id="sub-status">нет данных</span></span></div>
+      <div class="kv"><span class="k">Действует до</span><span class="v" id="sub-until">—</span></div>
+    </div>
+    <p class="hint">Актуальные данные подписки — в чате бота<br>(кнопка «👤 Кабинет»).</p>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+
+  function toast(text) {
+    const el = document.getElementById('toast');
+    el.textContent = text;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function buy(plan, method) {
+    if (!tg || !tg.sendData) { toast('Открой приложение из чата бота'); return; }
+    tg.sendData(JSON.stringify({ action: 'buy', plan: plan, method: method }));
+    toast('Счёт создан — проверь чат с ботом');
+  }
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('sec-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Кабинет: данные приходят из чата бота через параметр подписки в ссылке (t=HMAC),
+  // базовая информация о пользователе — из initDataUnsafe.
+  (function fillAccount() {
+    let u = null;
+    try { u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; } catch (e) {}
+    if (u) {
+      document.getElementById('acc-id').textContent = u.id || '—';
+      document.getElementById('acc-name').textContent = [u.first_name, u.last_name].filter(Boolean).join(' ') || '—';
+    }
+    const params = new URLSearchParams(location.search);
+    const sub = params.get('sub'), until = params.get('until');
+    const st = document.getElementById('sub-status');
+    const un = document.getElementById('sub-until');
+    if (sub === '1') {
+      st.textContent = 'активна'; st.className = 'pill on';
+      un.textContent = until || '—';
+    } else if (sub === '0') {
+      st.textContent = 'нет активной'; st.className = 'pill off';
+    }
+  })();
+</script>
+</body>
+</html>
